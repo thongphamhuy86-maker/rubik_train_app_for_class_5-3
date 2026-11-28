@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CubeStudio 3D — Học &amp; Luyện Tập Rubik 3x3</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --card: #111a2e;
+    --card-2: #0a101d;
+    --border: #243554;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --mint: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 14px 64px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+  .brand-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .profile-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="text"], input[type="password"], select {
+    height: 40px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #304469;
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-card small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .stat-card strong {
+    display: block;
+    font-size: 16px;
+    color: var(--amber);
+    margin-top: 2px;
+  }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 720px) {
+    .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+  .nav-btn {
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: #cbd5e1;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .nav-btn.active {
+    background: var(--cyan);
+    color: #06131f;
+    border-color: var(--cyan);
+  }
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .stage {
+    background: radial-gradient(circle at 50% 28%, #1d355e 0%, #050911 85%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 290px;
+  }
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(10, 16, 29, 0.85);
+    border-top: 1px solid #1d2d4a;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .btn {
+    height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-sm { height: 34px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+  .btn-cyan { background: var(--cyan); color: #06131f; }
+  .btn-mint { background: var(--mint); color: #052318; }
+  .btn-amber { background: var(--amber); color: #241703; }
+  .btn-rose { background: var(--rose); color: #290710; }
+  .btn-dark { background: #1a2740; color: var(--text); border: 1px solid #304469; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+  .move-btn {
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid #304469;
+    background: var(--card-2);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .move-btn:active { background: var(--cyan); color: #06131f; }
+
+  .seq-row { display: flex; gap: 8px; margin-top: 12px; }
+  .seq-row input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .log-box {
+    margin-top: 10px;
+    background: var(--card-2);
+    border: 1px solid #1b2a46;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #cbd5e1;
+    word-break: break-word;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #172744;
+    color: var(--mint);
+  }
+
+  .lesson-card {
+    background: var(--card-2);
+    border: 1px solid #1f3152;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .lesson-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .alg-pill {
+    display: inline-block;
+    margin: 6px 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #132038;
+    border: 1px solid #2b426b;
+    color: var(--amber);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .lab-box {
+    background: var(--card-2);
+    border: 1px solid #253a61;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.ok { display: block; background: #064e3b; border: 1px solid var(--mint); color: #ecfdf5; }
+  .feedback.warn { display: block; background: #451a03; border: 1px solid var(--amber); color: #fef3c7; }
+
+  .q-item {
+    background: var(--card-2);
+    border: 1px solid #1f3152;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .q-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 4px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #064e3b;
+    border: 1px solid var(--mint);
+    color: #ecfdf5;
+    display: none;
+  }
+
+  .timer-center { text-align: center; }
+  .scramble-box {
+    margin: 10px auto 14px;
+    max-width: 680px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--card-2);
+    border: 1px solid #1f3152;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    color: var(--amber);
+    word-break: break-word;
+  }
+  .clock-big {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 60px;
+    font-weight: 800;
+    margin: 10px 0;
+  }
+  .clock-big.running { color: var(--mint); }
+
+  #lockOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(7, 12, 22, 0.96);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #lockOverlay.show { display: flex; }
+  .lock-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 9998;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #065f46;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    display: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+</style>
+</head>
+<body>
+
+<div id="lockOverlay">
+  <div class="lock-card">
+    <h2 style="margin:0 0 6px;color:var(--cyan);">CubeStudio 3D</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Nhập mật khẩu truy cập phòng học Rubik (mặc định: <b>rubik2026</b>)</p>
+    <input id="txtPass" type="password" placeholder="Nhập mật khẩu..." style="width:100%;margin-bottom:10px;">
+    <button type="button" id="btnUnlock" class="btn btn-cyan" style="width:100%;">Mở khóa</button>
+    <div id="lblPassMsg" style="margin-top:8px;font-size:12px;color:var(--rose);"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="topbar">
+    <div>
+      <h1 class="brand-title">CubeStudio 3D</h1>
+      <p class="brand-sub" id="lblStatus">Khối 3D, bài học giải thích, bài thực hành làm trực tiếp, trắc nghiệm &amp; bấm giờ</p>
+    </div>
+    <div class="profile-controls">
+      <input id="txtUserName" type="text" placeholder="Tên học viên..." style="width:150px;">
+      <button type="button" id="btnSaveUser" class="btn btn-mint btn-sm">Lưu tên</button>
+      <select id="selUser" style="width:130px;"></select>
+      <button type="button" id="btnLockToggle" class="btn btn-dark btn-sm">Khóa trang</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><small>Trình độ</small><strong id="stLevel">Mới bắt đầu</strong></div>
+    <div class="stat-card"><small>Điểm trắc nghiệm</small><strong id="stQuiz">-</strong></div>
+    <div class="stat-card"><small>Bài làm hoàn thành</small><strong id="stLabs">0/5</strong></div>
+    <div class="stat-card"><small>Kỷ lục giải nhanh</small><strong id="stBest">-</strong></div>
+  </div>
+
+  <div class="nav-tabs" id="navTabs">
+    <button type="button" class="nav-btn active" data-tab="cube">Khối Rubik 3D</button>
+    <button type="button" class="nav-btn" data-tab="lessons">Bài học &amp; Công thức</button>
+    <button type="button" class="nav-btn" data-tab="practice">Bài làm thực hành</button>
+    <button type="button" class="nav-btn" data-tab="quiz">Kiểm tra</button>
+    <button type="button" class="nav-btn" data-tab="timer">Bấm giờ</button>
+  </div>
+
+  <div id="tab-cube" class="tab-panel active">
+    <div class="two-col">
+      <div class="card">
+        <div class="lesson-header">
+          <strong>MÔ HÌNH KHỐI RUBIK 3x3 3D</strong>
+          <span id="lblCubeBadge" class="badge">Đã giải xong</span>
+        </div>
+        <div class="stage" id="cubeStage">
+          <canvas id="cubeCanvas" width="520" height="290"></canvas>
+          <div class="stage-bar">
+            <span>Kéo chuột / chạm ngón tay để xoay góc nhìn 3D</span>
+            <span id="lblCamAngle">Góc: 35° / 25°</span>
+          </div>
+        </div>
+        <div class="grid-3">
+          <button type="button" id="btnCamL" class="btn btn-sm btn-dark">Góc Trái</button>
+          <button type="button" id="btnCamR" class="btn btn-sm btn-dark">Góc Phải</button>
+          <button type="button" id="btnCamReset" class="btn btn-sm btn-cyan">Góc Chuẩn</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" id="btnScramble3D" class="btn btn-amber">Tráo khối ngẫu nhiên</button>
+          <button type="button" id="btnReset3D" class="btn btn-mint">Đưa về hoàn chỉnh</button>
+          <button type="button" id="btnUndo3D" class="btn btn-dark">Lùi 1 bước</button>
+          <button type="button" id="btnClearHist3D" class="btn btn-dark">Xóa lịch sử</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>BẢNG XOAY TỪNG MẶT</strong>
+        <p style="margin:4px 0 8px;font-size:12px;color:var(--muted);">Chữ đơn = xoay 90° thuận chiều kim đồng hồ; có dấu (') = xoay ngược; có số 2 = xoay 180°.</p>
+        <div id="moveGrid" class="grid-3"></div>
+
+        <div class="seq-row">
+          <input id="txtSeq" type="text" value="R U R' U'">
+          <button type="button" id="btnPlaySeq" class="btn btn-cyan">Chạy chuỗi</button>
+        </div>
+
+        <div class="lesson-header" style="margin-top:12px;margin-bottom:4px;">
+          <strong style="font-size:13px;">LỊCH SỬ XOAY (<span id="lblStepCount">0</span> bước)</strong>
+        </div>
+        <div id="lblMoveLog" class="log-box">Chưa có nước xoay nào.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-lessons" class="tab-panel">
+    <div class="card">
+      <div class="lesson-header">
+        <div>
+          <h2 style="margin:0;font-size:18px;color:var(--cyan);">Bài Học Giải Rubik 3x3 Từ Cơ Bản Đến Nâng Cao</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Mỗi bài gồm khái niệm, nguyên lý hoạt động, công thức chuẩn và nút đưa công thức lên khối 3D để xem thử.</p>
+        </div>
+        <select id="selLessonFilter" style="width:170px;">
+          <option value="all">Tất cả 5 chuyên đề</option>
+          <option value="notation">0. Ký hiệu &amp; Chiều xoay</option>
+          <option value="beginner">1. Phương pháp cơ bản</option>
+          <option value="f2l">2. Ghép cặp F2L</option>
+          <option value="oll">3. 2-Look OLL (Mặt vàng)</option>
+          <option value="pll">4. 2-Look PLL (Tầng cuối)</option>
+        </select>
+      </div>
+      <div id="lessonsContainer"></div>
+    </div>
+  </div>
+
+  <div id="tab-practice" class="tab-panel">
+    <div class="card">
+      <div class="lesson-header">
+        <div>
+          <h2 style="margin:0;font-size:18px;color:var(--mint);">Bài Làm Thực Hành Trực Tiếp</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Không chỉ đọc công thức: hãy tự thực hiện thao tác xoay trên khối 3D hoặc giải tình huống để kiểm tra kết quả ngay.</p>
+        </div>
+        <span id="lblLabProgress" class="badge">Đã làm: 0 / 5 bài</span>
+      </div>
+      <div id="labsContainer"></div>
+    </div>
+  </div>
+
+  <div id="tab-quiz" class="tab-panel">
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:18px;color:var(--cyan);">Bài Kiểm Tra Đánh Giá Trình Độ (8 Câu)</h2>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Trả lời 8 câu hỏi để hệ thống xác định trình độ và gợi ý chuyên đề học tiếp theo.</p>
+      <div id="quizContainer"></div>
+      <div class="grid-2" style="max-width:440px;">
+        <button type="button" id="btnGradeQuiz" class="btn btn-mint">Nộp bài &amp; Chấm điểm</button>
+        <button type="button" id="btnResetQuiz" class="btn btn-dark">Làm lại từ đầu</button>
+      </div>
+      <div id="quizBanner" class="banner"></div>
+    </div>
+  </div>
+
+  <div id="tab-timer" class="tab-panel">
+    <div class="card timer-center">
+      <strong style="font-size:12px;color:var(--muted);">DÃY TRÁO CHUẨN (SCRAMBLE)</strong>
+      <div id="lblScramble" class="scramble-box">R U R' U' F2 D L2 B' U2 R' F R2 U' D2 L F2 U2 R2 D' L2</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="btnNewScramble" class="btn btn-dark">Đổi dãy tráo khác</button>
+        <button type="button" id="btnApplyScrambleTo3D" class="btn btn-amber">Áp dụng dãy tráo lên khối 3D</button>
+        <button type="button" id="btnTimerStartStop" class="btn btn-mint">Bắt đầu / Dừng bấm giờ</button>
+      </div>
+      <div id="lblClock" class="clock-big">0.00</div>
+      <div style="font-weight:700;font-size:14px;">
+        <span style="color:var(--mint);margin:0 10px;" id="lblBestTime">Best: -</span>
+        <span style="color:var(--amber);margin:0 10px;" id="lblAo5Time">Ao5: -</span>
+        <span style="margin:0 10px;" id="lblSolveCount">Số lượt: 0</span>
+      </div>
+      <div id="lblSolveHistory" class="log-box" style="max-width:680px;margin:12px auto 0;text-align:left;">Chưa có lượt giải nào.</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  var PASSCODE = "rubik2026";
+
+  var LESSONS = [
+    {
+      id: "notation",
+      level: "Khởi đầu",
+      title: "0. Ký hiệu xoay & Không gian khối Rubik",
+      summary: "Hiểu đúng tên 6 mặt (U, D, F, B, R, L) và quy tắc chiều kim đồng hồ khi nhìn thẳng vào từng mặt.",
+      explanation: "Mỗi chữ cái đại diện cho một mặt của khối Rubik: U (Up - Trên), D (Down - Dưới), F (Front - Trước), B (Back - Sau), R (Right - Phải), L (Left - Trái). Khi bạn nhìn thẳng vào mặt đó và xoay theo chiều kim đồng hồ 90° thì viết tên chữ đơn (ví dụ R). Nếu thêm dấu nháy (R') nghĩa là xoay ngược chiều kim đồng hồ 90°. Nếu có số 2 (R2) nghĩa là xoay nửa vòng 180°.",
+      sampleAlg: "R U R' U'",
+      sampleNote: "Chuỗi 4 bước kinh điển (Sexy Move) giúp đưa góc hoặc kiểm tra trạng thái khối."
+    },
+    {
+      id: "beginner",
+      level: "Cơ bản",
+      title: "1. Giải từng tầng (Layer-by-Layer)",
+      summary: "Giải theo thứ tự: Chữ thập đáy -> 4 góc tầng 1 -> 4 cạnh tầng 2 -> Chữ thập mặt trên -> Đưa các viên tầng cuối.",
+      explanation: "Thay vì cố giải từng mặt riêng lẻ, người mới nên giải hoàn chỉnh tầng 1 (gồm tâm, cạnh và góc đồng màu với nhau), sau đó ghép 4 viên cạnh ở tầng giữa (tầng 2), rồi mới tạo chữ thập và hoàn thiện mặt đỉnh.",
+      sampleAlg: "F R U R' U' F'",
+      sampleNote: "Công thức lật các cạnh tầng cuối để hình thành chữ thập trên mặt đỉnh."
+    },
+    {
+      id: "f2l",
+      level: "Trung cấp",
+      title: "2. Ghép cặp F2L (First Two Layers)",
+      summary: "Ghép 1 viên góc tầng 1 và 1 viên cạnh tầng 2 thành một cặp rồi đưa vào vị trí cùng lúc.",
+      explanation: "F2L giúp tiết kiệm số bước so với việc làm góc trước rồi mới tìm cạnh sau. Nguyên tắc cốt lõi là đưa góc và cạnh lên tầng trên, chỉnh sao cho khi xoay ghép chúng không làm hỏng các cặp đã hoàn thành ở tầng dưới.",
+      sampleAlg: "U R U' R'",
+      sampleNote: "Ghép cặp cơ bản khi góc và cạnh tách rời và màu hướng lên khác nhau."
+    },
+    {
+      id: "oll",
+      level: "Nâng cao",
+      title: "3. 2-Look OLL (Orient Last Layer)",
+      summary: "Làm cho toàn bộ 9 ô trên mặt đỉnh có cùng một màu mà chưa cần quan tâm màu cạnh bên.",
+      explanation: "2-Look OLL chia việc hoàn thiện mặt đỉnh thành 2 bước: bước 1 tạo chữ thập trên mặt đỉnh, bước 2 dùng các công thức như Sune để lật các góc cho kín mặt.",
+      sampleAlg: "R U R' U R U2 R'",
+      sampleNote: "Công thức Sune quen thuộc dùng để lật góc mặt đỉnh."
+    },
+    {
+      id: "pll",
+      level: "Nâng cao",
+      title: "4. 2-Look PLL (Permute Last Layer)",
+      summary: "Hoán vị các viên ở tầng cuối về đúng vị trí để hoàn thiện toàn bộ khối Rubik.",
+      explanation: "Khi mặt đỉnh đã kín màu, PLL sẽ hoán đổi vị trí các góc và các cạnh tầng cuối sao cho tất cả các mặt xung quanh đều khớp màu tâm.",
+      sampleAlg: "R U' R U R U R U' R' U' R2",
+      sampleNote: "Công thức Ua-Perm hoán vị vòng 3 viên cạnh ở tầng cuối."
+    }
+  ];
+
+  var LABS = [
+    {
+      id: "lab1",
+      title: "Bài làm 1: Thực hành xoay 4 bước chuẩn (R U R' U')",
+      task: "Hãy bấm xoay đúng 4 bước theo thứ tự: R, sau đó U, sau đó R', sau đó U' (hoặc bấm nút 'Thử mẫu lên khối 3D' rồi tự xoay thêm 4 bước).",
+      hint: "Kiểm tra lịch sử xoay: 4 bước cuối cùng phải là R, U, R', U'.",
+      checkType: "moves_end",
+      expectedMoves: ["R", "U", "R'", "U'"],
+      demoSeq: "R U R' U'"
+    },
+    {
+      id: "lab2",
+      title: "Bài làm 2: Tự tráo khối và đưa khối về trạng thái hoàn chỉnh",
+      task: "Đầu tiên hãy bấm 'Tráo khối ngẫu nhiên' (hoặc xoay ít nhất 3 bước để khối bị xáo trộn), sau đó bấm 'Đưa về hoàn chỉnh' để khôi phục lại khối 3D.",
+      hint: "Khối hiện tại phải ở trạng thái Đã giải xong và lịch sử xoay đã được đặt lại.",
+      checkType: "solved_clean",
+      expectedMoves: [],
+      demoSeq: "R U F' D2"
+    },
+    {
+      id: "lab3",
+      title: "Bài làm 3: Thực hiện công thức chữ thập đỉnh (F R U R' U' F')",
+      task: "Hãy thực hiện chuỗi 6 bước F, R, U, R', U', F' trên khối 3D (có thể bấm từng nút xoay hoặc nhập chuỗi và bấm 'Chạy chuỗi').",
+      hint: "6 bước cuối trong lịch sử xoay phải đúng là F R U R' U' F'.",
+      checkType: "moves_end",
+      expectedMoves: ["F", "R", "U", "R'", "U'", "F'"],
+      demoSeq: "F R U R' U' F'"
+    },
+    {
+      id: "lab4",
+      title: "Bài làm 4: Thực hành thao tác Lùi 1 bước (Undo)",
+      task: "Hãy xoay bất kỳ bước nào (ví dụ bấm R rồi U), sau đó bấm 'Lùi 1 bước' ít nhất 1 lần.",
+      hint: "Chỉ cần thực hiện ít nhất 1 bước xoay và bấm Lùi 1 bước thành công.",
+      checkType: "undo_used",
+      expectedMoves: [],
+      demoSeq: "R U F"
+    },
+    {
+      id: "lab5",
+      title: "Bài làm 5: Hoàn thành ít nhất 1 lượt bấm giờ giải khối",
+      task: "Chuyển sang mục 'Bấm giờ', bấm 'Bắt đầu / Dừng bấm giờ' để chạy đồng hồ và bấm lại để ghi nhận ít nhất 1 lượt thời gian.",
+      hint: "Cần có ít nhất 1 lượt thời gian được lưu trong bộ đếm.",
+      checkType: "timer_done",
+      expectedMoves: [],
+      demoSeq: "R U2 R' U'"
+    }
+  ];
+
+  var QUIZ = [
+    { q: "1. Ký hiệu R' có ý nghĩa gì?", opts: ["Xoay mặt phải 90° thuận chiều kim đồng hồ", "Xoay mặt phải 90° ngược chiều kim đồng hồ", "Xoay mặt phải 180°", "Xoay mặt trái 90° ngược chiều"], ans: 1 },
+    { q: "2. Ký hiệu U2 nghĩa là gì?", opts: ["Xoay mặt trên 180°", "Xoay 2 tầng trên cùng lúc", "Xoay mặt dưới 180°", "Xoay mặt trên ngược chiều 90°"], ans: 0 },
+    { q: "3. Công thức R U R' U' thường dùng để làm gì trong phương pháp cơ bản?", opts: ["Ghép cạnh tầng 2", "Đưa/chỉnh viên góc ở tầng 1", "Đổi chỗ 2 cạnh cuối", "Xoay toàn bộ khối"], ans: 1 },
+    { q: "4. Công thức F R U R' U' F' giúp xử lý bước nào?", opts: ["Tạo chữ thập trên mặt đỉnh", "Ghép cặp F2L", "Xoay mặt dưới", "Đặt lại góc nhìn 3D"], ans: 1 },
+    { q: "5. Mục tiêu chính của F2L là gì?", opts: ["Hoàn thiện toàn bộ khối chỉ bằng 1 công thức", "Ghép từng cặp góc tầng 1 và cạnh tầng 2 cùng lúc", "Chỉ làm mặt màu vàng", "Đo thời gian giải"], ans: 1 },
+    { q: "6. Khi nào dùng chuỗi U R U' R' trong F2L cơ bản?", opts: ["Khi góc và cạnh tách rời và hướng màu đỉnh khác nhau", "Khi khối đã giải xong", "Khi viên cạnh đang kẹt ở đáy", "Khi cần xoay 180°"], ans: 0 },
+    { q: "7. Công thức R U R' U R U2 R' thuộc nhóm nào?", opts: ["Sune (lật góc mặt đỉnh)", "T-Perm", "H-Perm", "Ký hiệu mặt D"], ans: 0 },
+    { q: "8. Giai đoạn PLL được thực hiện khi nào?", opts: ["Trước khi làm chữ thập", "Sau khi mặt đỉnh đã đồng nhất màu để đưa các viên về đúng vị trí", "Ngay khi vừa tráo khối xong", "Khi chưa có mặt nào hoàn chỉnh"], ans: 1 }
+  ];
+
+  var memState = {
+    unlocked: true,
+    currentUser: "Học viên",
+    users: {
+      "Học viên": {
+        name: "Học viên",
+        level: "Mới bắt đầu",
+        quizScore: null,
+        completedLabs: [],
+        solves: []
+      }
+    }
+  };
+
+  var undoUsedCount = 0;
+  var toastTimer = null;
+
+  function loadInitialState() {
+    try {
+      if (window.localStorage) {
+        var raw = window.localStorage.getItem("cubestudio_3d_v1");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.users) {
+            memState.currentUser = parsed.currentUser || "Học viên";
+            memState.users = parsed.users;
+            if (typeof parsed.unlocked === "boolean") memState.unlocked = parsed.unlocked;
+          }
+        }
+      }
+    } catch (e) {}
+    getCurrentUser();
+  }
+
+  function saveState() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem("cubestudio_3d_v1", JSON.stringify({
+          unlocked: memState.unlocked,
+          currentUser: memState.currentUser,
+          users: memState.users
+        }));
+      }
+    } catch (e) {}
+  }
+
+  function getCurrentUser() {
+    var name = (memState.currentUser || "Học viên").trim() || "Học viên";
+    if (!memState.users[name]) {
+      memState.users[name] = {
+        name: name,
+        level: "Mới bắt đầu",
+        quizScore: null,
+        completedLabs: [],
+        solves: []
+      };
+    }
+    memState.currentUser = name;
+    return memState.users[name];
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.style.display = "none"; }, 1900);
+  }
+
+  function switchTab(tabName) {
+    var btns = document.querySelectorAll("#navTabs .nav-btn");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-tab") === tabName) btns[i].classList.add("active");
+      else btns[i].classList.remove("active");
+    }
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var j = 0; j < panels.length; j++) {
+      if (panels[j].id === "tab-" + tabName) panels[j].classList.add("active");
+      else panels[j].classList.remove("active");
+    }
+    if (tabName === "cube") render3DCube();
+  }
+
+  var canvas = document.getElementById("cubeCanvas");
+  var ctx = canvas.getContext("2d");
+
+  var PALETTE = {
+    U: "#f8fafc",
+    D: "#facc15",
+    F: "#22c55e",
+    B: "#3b82f6",
+    R: "#ef4444",
+    L: "#f97316",
+    N: "#0f172a"
+  };
+
+  var cubies = [];
+  var moveHistory = [];
+  var camY = 0.62;
+  var camX = 0.44;
+  var isDragging = false;
+  var dragPrevX = 0;
+  var dragPrevY = 0;
+
+  function makeSolvedCubies() {
+    var arr = [];
+    for (var x = -1; x <= 1; x++) {
+      for (var y = -1; y <= 1; y++) {
+        for (var z = -1; z <= 1; z++) {
+          arr.push({
+            x: x, y: y, z: z,
+            c: {
+              R: x === 1 ? "R" : "N",
+              L: x === -1 ? "L" : "N",
+              U: y === -1 ? "U" : "N",
+              D: y === 1 ? "D" : "N",
+              F: z === 1 ? "F" : "N",
+              B: z === -1 ? "B" : "N"
+            }
+          });
+        }
+      }
+    }
+    return arr;
+  }
+
+  function cloneC(c) { return { R: c.R, L: c.L, U: c.U, D: c.D, F: c.F, B: c.B }; }
+
+  function rotCX(c, cw) {
+    var p = cloneC(c);
+    if (cw) { c.U = p.F; c.B = p.U; c.D = p.B; c.F = p.D; }
+    else { c.F = p.U; c.U = p.B; c.B = p.D; c.D = p.F; }
+  }
+
+  function rotCY(c, cw) {
+    var p = cloneC(c);
+    if (cw) { c.F = p.R; c.L = p.F; c.B = p.L; c.R = p.B; }
+    else { c.R = p.F; c.F = p.L; c.L = p.B; c.B = p.R; }
+  }
+
+  function rotCZ(c, cw) {
+    var p = cloneC(c);
+    if (cw) { c.U = p.L; c.R = p.U; c.D = p.R; c.L = p.D; }
+    else { c.L = p.U; c.U = p.R; c.R = p.D; c.D = p.L; }
+  }
+
+  function singleQuarter(face, prime) {
+    var axis = null, layer = 0, cw = true;
+    if (face === "R") { axis = "x"; layer = 1; cw = !prime; }
+    else if (face === "L") { axis = "x"; layer = -1; cw = prime; }
+    else if (face === "M") { axis = "x"; layer = 0; cw = prime; }
+    else if (face === "U") { axis = "y"; layer = -1; cw = prime; }
+    else if (face === "D") { axis = "y"; layer = 1; cw = !prime; }
+    else if (face === "F") { axis = "z"; layer = 1; cw = !prime; }
+    else if (face === "B") { axis = "z"; layer = -1; cw = prime; }
+    else return;
+
+    for (var i = 0; i < cubies.length; i++) {
+      var cb = cubies[i];
+      if (cb[axis] !== layer) continue;
+      var ox = cb.x, oy = cb.y, oz = cb.z;
+      if (axis === "x") { cb.y = cw ? oz : -oz; cb.z = cw ? -oy : oy; rotCX(cb.c, cw); }
+      else if (axis === "y") { cb.x = cw ? -oz : oz; cb.z = cw ? ox : -ox; rotCY(cb.c, cw); }
+      else if (axis === "z") { cb.x = cw ? oy : -oy; cb.y = cw ? -ox : ox; rotCZ(cb.c, cw); }
+    }
+  }
+
+  function invertMoveToken(tok) {
+    if (tok.slice(-1) === "2") return tok;
+    if (tok.slice(-1) === "'") return tok.slice(0, -1);
+    return tok + "'";
+  }
+
+  function runMoveToken(tok, record) {
+    var clean = (tok || "").trim();
+    var match = clean.match(/^([RLUDFBM])('|2)?$/i);
+    if (!match) return false;
+    var face = match[1].toUpperCase();
+    var mod = match[2] || "";
+    var prime = mod === "'";
+    var count = mod === "2" ? 2 : 1;
+    for (var k = 0; k < count; k++) singleQuarter(face, prime);
+    if (record) moveHistory.push(face + mod);
+    updateCubeUI();
+    return true;
+  }
+
+  function runSequenceString(seqStr, record) {
+    var tokens = (seqStr || "").replace(/[()]/g, " ").trim().split(/\s+/);
+    var okCount = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i] && runMoveToken(tokens[i], record)) okCount++;
+    }
+    return okCount;
+  }
+
+  function isSolvedState() {
+    var faces = ["U", "D", "F", "B", "R", "L"];
+    for (var i = 0; i < cubies.length; i++) {
+      var cb = cubies[i];
+      for (var k = 0; k < faces.length; k++) {
+        var f = faces[k];
+        if (cb.c[f] !== "N" && cb.c[f] !== f) return false;
+      }
+    }
+    return true;
+  }
+
+  function xform(vx, vy, vz) {
+    var cy = Math.cos(camY), sy = Math.sin(camY);
+    var x1 = vx * cy + vz * sy;
+    var z1 = -vx * sy + vz * cy;
+    var cx = Math.cos(camX), sx = Math.sin(camX);
+    var y2 = vy * cx - z1 * sx;
+    var z2 = vy * sx + z1 * cx;
+    return { x: x1, y: y2, z: z2 };
+  }
+
+  function proj(p) {
+    var dist = 7.4;
+    var scale = 56;
+    var factor = dist / Math.max(2.0, dist - p.z);
+    return {
+      x: canvas.width * 0.5 + p.x * scale * factor,
+      y: canvas.height * 0.5 + p.y * scale * factor
+    };
+  }
+
+  function render3DCube() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var h = 0.44, sp = 0.94;
+    var defs = [
+      { f: "F", v: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]] },
+      { f: "B", v: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]] },
+      { f: "R", v: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]] },
+      { f: "L", v: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]] },
+      { f: "U", v: [[-h, -h, -h], [h, -h, -h], [h, -h, h], [-h, -h, h]] },
+      { f: "D", v: [[-h, h, h], [h, h, h], [h, h, -h], [-h, h, -h]] }
+    ];
+
+    var quads = [];
+    for (var i = 0; i < cubies.length; i++) {
+      var cb = cubies[i];
+      var ox = cb.x * sp, oy = cb.y * sp, oz = cb.z * sp;
+      for (var d = 0; d < defs.length; d++) {
+        var qd = defs[d];
+        var col = cb.c[qd.f];
+        if (col === "N") continue;
+        var p2s = [], zSum = 0;
+        for (var j = 0; j < 4; j++) {
+          var p3 = xform(ox + qd.v[j][0], oy + qd.v[j][1], oz + qd.v[j][2]);
+          p2s.push(proj(p3));
+          zSum += p3.z;
+        }
+        var signedArea = (p2s[1].x - p2s[0].x) * (p2s[2].y - p2s[0].y) -
+                         (p2s[1].y - p2s[0].y) * (p2s[2].x - p2s[0].x);
+        if (signedArea <= 0) continue;
+        quads.push({ pts: p2s, z: zSum * 0.25, color: PALETTE[col] });
+      }
+    }
+
+    quads.sort(function(a, b) { return a.z - b.z; });
+
+    for (var k = 0; k < quads.length; k++) {
+      var item = quads[k];
+      ctx.beginPath();
+      ctx.moveTo(item.pts[0].x, item.pts[0].y);
+      ctx.lineTo(item.pts[1].x, item.pts[1].y);
+      ctx.lineTo(item.pts[2].x, item.pts[2].y);
+      ctx.lineTo(item.pts[3].x, item.pts[3].y);
+      ctx.closePath();
+      ctx.fillStyle = item.color;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#060911";
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+
+    var degY = Math.round((camY * 180) / Math.PI);
+    var degX = Math.round((camX * 180) / Math.PI);
+    document.getElementById("lblCamAngle").textContent = "Góc: " + degY + "° / " + degX + "°";
+  }
+
+  function updateCubeUI() {
+    render3DCube();
+    var solved = isSolvedState();
+    var badge = document.getElementById("lblCubeBadge");
+    badge.textContent = solved ? "Đã giải xong" : "Đang xoay";
+    badge.style.color = solved ? "var(--mint)" : "var(--amber)";
+    document.getElementById("lblStepCount").textContent = String(moveHistory.length);
+    document.getElementById("lblMoveLog").textContent = moveHistory.length ? moveHistory.join(" ") : "Chưa có nước xoay nào.";
+  }
+
+  function buildMoveButtons() {
+    var grid = document.getElementById("moveGrid");
+    var moves = ["R", "R'", "R2", "U", "U'", "U2", "F", "F'", "F2", "L", "L'", "L2", "D", "D'", "D2", "B", "B'", "B2"];
+    var html = "";
+    for (var i = 0; i < moves.length; i++) {
+      html += '<button type="button" class="move-btn" data-m="' + moves[i] + '">' + moves[i] + '</button>';
+    }
+    grid.innerHTML = html;
+    var btns = grid.querySelectorAll(".move-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function() {
+        runMoveToken(this.getAttribute("data-m"), true);
+      });
+    }
+  }
+
+  function bind3DCameraEvents() {
+    function beginDrag(x, y) { isDragging = true; dragPrevX = x; dragPrevY = y; }
+    function moveDrag(x, y) {
+      if (!isDragging) return;
+      camY += (x - dragPrevX) * 0.014;
+      camX = Math.max(-1.4, Math.min(1.4, camX + (y - dragPrevY) * 0.014));
+      dragPrevX = x;
+      dragPrevY = y;
+      render3DCube();
+    }
+    function stopDrag() { isDragging = false; }
+
+    canvas.addEventListener("mousedown", function(e) { beginDrag(e.clientX, e.clientY); });
+    window.addEventListener("mousemove", function(e) { moveDrag(e.clientX, e.clientY); });
+    window.addEventListener("mouseup", stopDrag);
+
+    canvas.addEventListener("touchstart", function(e) {
+      if (e.touches && e.touches.length === 1) beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", function(e) {
+      if (!isDragging || !e.touches || e.touches.length !== 1) return;
+      e.preventDefault();
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    canvas.addEventListener("touchend", stopDrag);
+    canvas.addEventListener("touchcancel", stopDrag);
+
+    document.getElementById("btnCamL").addEventListener("click", function() { camY -= 0.3; render3DCube(); });
+    document.getElementById("btnCamR").addEventListener("click", function() { camY += 0.3; render3DCube(); });
+    document.getElementById("btnCamReset").addEventListener("click", function() { camY = 0.62; camX = 0.44; render3DCube(); });
+  }
+
+  function renderLessons() {
+    var filterVal = document.getElementById("selLessonFilter").value;
+    var wrap = document.getElementById("lessonsContainer");
+    var html = "";
+    for (var i = 0; i < LESSONS.length; i++) {
+      var item = LESSONS[i];
+      if (filterVal !== "all" && item.id !== filterVal) continue;
+      html +=
+        '<div class="lesson-card">' +
+          '<div class="lesson-header">' +
+            '<div><strong style="font-size:16px;color:var(--cyan);">' + item.title + '</strong><div style="font-size:13px;color:var(--muted);">' + item.summary + '</div></div>' +
+            '<span class="badge">' + item.level + '</span>' +
+          '</div>' +
+          '<p style="margin:6px 0 8px;font-size:14px;">' + item.explanation + '</p>' +
+          '<div class="alg-pill">Công thức ví dụ: ' + item.sampleAlg + '</div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">' + item.sampleNote + '</div>' +
+          '<button type="button" class="btn btn-sm btn-cyan btn-try-alg" data-alg="' + item.sampleAlg + '">Thử công thức này trên khối 3D</button>' +
+        '</div>';
+    }
+    wrap.innerHTML = html;
+
+    var tryBtns = wrap.querySelectorAll(".btn-try-alg");
+    for (var b = 0; b < tryBtns.length; b++) {
+      tryBtns[b].addEventListener("click", function() {
+        var alg = this.getAttribute("data-alg");
+        document.getElementById("txtSeq").value = alg;
+        switchTab("cube");
+        var n = runSequenceString(alg, true);
+        showToast("Đã chạy " + n + " bước: " + alg);
+      });
+    }
+  }
+
+  function evaluateLab(lab) {
+    var fb = document.getElementById("fb_" + lab.id);
+    var u = getCurrentUser();
+    var passed = false;
+
+    if (lab.checkType === "moves_end") {
+      var exp = lab.expectedMoves;
+      if (moveHistory.length >= exp.length) {
+        passed = true;
+        for (var i = 0; i < exp.length; i++) {
+          if (moveHistory[moveHistory.length - exp.length + i] !== exp[i]) {
+            passed = false;
+            break;
+          }
+        }
+      }
+    } else if (lab.checkType === "solved_clean") {
+      passed = isSolvedState() && moveHistory.length === 0;
+    } else if (lab.checkType === "undo_used") {
+      passed = undoUsedCount > 0;
+    } else if (lab.checkType === "timer_done") {
+      passed = (u.solves && u.solves.length > 0);
+    }
+
+    if (passed) {
+      if (u.completedLabs.indexOf(lab.id) === -1) {
+        u.completedLabs.push(lab.id);
+        saveState();
+        syncDashboard();
+      }
+      renderLabs();
+      var fbAfter = document.getElementById("fb_" + lab.id);
+      fbAfter.className = "feedback ok";
+      fbAfter.textContent = "Đạt yêu cầu! Bài làm đã được ghi nhận hoàn thành.";
+    } else {
+      fb.className = "feedback warn";
+      fb.textContent = "Chưa đạt yêu cầu. Gợi ý: " + lab.hint;
+    }
+  }
+
+  function renderLabs() {
+    var wrap = document.getElementById("labsContainer");
+    var u = getCurrentUser();
+    var html = "";
+    for (var i = 0; i < LABS.length; i++) {
+      var lab = LABS[i];
+      var done = u.completedLabs.indexOf(lab.id) !== -1;
+      html +=
+        '<div class="lab-box">' +
+          '<div class="lesson-header">' +
+            '<strong style="font-size:15px;">' + lab.title + '</strong>' +
+            '<span class="badge" style="color:' + (done ? "var(--mint)" : "var(--amber)") + ';">' + (done ? "Đã hoàn thành" : "Chưa làm xong") + '</span>' +
+          '</div>' +
+          '<p style="margin:4px 0 10px;font-size:14px;">' + lab.task + '</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+            '<button type="button" class="btn btn-sm btn-mint btn-check-lab" data-lab="' + lab.id + '">Kiểm tra bài làm</button>' +
+            '<button type="button" class="btn btn-sm btn-dark btn-go-cube" data-demo="' + lab.demoSeq + '">Mở khối 3D để thao tác</button>' +
+          '</div>' +
+          '<div id="fb_' + lab.id + '" class="feedback"></div>' +
+        '</div>';
+    }
+    wrap.innerHTML = html;
+    document.getElementById("lblLabProgress").textContent = "Đã làm: " + u.completedLabs.length + " / " + LABS.length + " bài";
+
+    var checkBtns = wrap.querySelectorAll(".btn-check-lab");
+    for (var c = 0; c < checkBtns.length; c++) {
+      checkBtns[c].addEventListener("click", function() {
+        var id = this.getAttribute("data-lab");
+        for (var k = 0; k < LABS.length; k++) {
+          if (LABS[k].id === id) { evaluateLab(LABS[k]); break; }
+        }
+      });
+    }
+
+    var goBtns = wrap.querySelectorAll(".btn-go-cube");
+    for (var g = 0; g < goBtns.length; g++) {
+      goBtns[g].addEventListener("click", function() {
+        document.getElementById("txtSeq").value = this.getAttribute("data-demo");
+        switchTab("cube");
+      });
+    }
+  }
+
+  function renderQuiz() {
+    var wrap = document.getElementById("quizContainer");
+    var html = "";
+    for (var i = 0; i < QUIZ.length; i++) {
+      html += '<div class="q-item"><div style="font-weight:700;margin-bottom:6px;">' + QUIZ[i].q + '</div>';
+      for (var o = 0; o < QUIZ[i].opts.length; o++) {
+        html += '<label class="q-opt"><input type="radio" name="qz_' + i + '" value="' + o + '"><span>' + QUIZ[i].opts[o] + '</span></label>';
+      }
+      html += '</div>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  function gradeQuiz() {
+    var score = 0;
+    for (var i = 0; i < QUIZ.length; i++) {
+      var picked = document.querySelector('input[name="qz_' + i + '"]:checked');
+      if (!picked) {
+        showToast("Hãy chọn đáp án cho câu " + (i + 1));
+        return;
+      }
+      if (Number(picked.value) === QUIZ[i].ans) score++;
+    }
+    var u = getCurrentUser();
+    u.quizScore = score;
+    if (score <= 2) u.level = "Mới bắt đầu";
+    else if (score <= 4) u.level = "Cơ bản";
+    else if (score <= 6) u.level = "Trung cấp";
+    else u.level = "Nâng cao";
+
+    saveState();
+    syncDashboard();
+    var banner = document.getElementById("quizBanner");
+    banner.style.display = "block";
+    banner.innerHTML = "<strong>Kết quả: " + score + " / " + QUIZ.length + " điểm</strong> — Xếp loại: <b>" + u.level + "</b>.";
+    showToast("Đã chấm điểm: " + score + "/8");
+  }
+
+  function generateScramble() {
+    var faces = ["R", "L", "U", "D", "F", "B"];
+    var mods = ["", "'", "2"];
+    var opp = { R: "L", L: "R", U: "D", D: "U", F: "B", B: "F" };
+    var seq = [], last = "", prev = "";
+    while (seq.length < 20) {
+      var f = faces[Math.floor(Math.random() * faces.length)];
+      if (f !== last && !(f === prev && opp[f] === last)) {
+        seq.push(f + mods[Math.floor(Math.random() * mods.length)]);
+        prev = last;
+        last = f;
+      }
+    }
+    return seq.join(" ");
+  }
+
+  var running = false, startTime = 0, intervalId = null;
+
+  function toggleTimer() {
+    var clk = document.getElementById("lblClock");
+    if (!running) {
+      running = true;
+      startTime = Date.now();
+      clk.classList.add("running");
+      if (intervalId) clearInterval(intervalId);
+      intervalId = setInterval(function() {
+        if (running) clk.textContent = ((Date.now() - startTime) / 1000).toFixed(2);
+      }, 45);
+    } else {
+      running = false;
+      if (intervalId) clearInterval(intervalId);
+      var sec = Number(((Date.now() - startTime) / 1000).toFixed(2));
+      clk.classList.remove("running");
+      clk.textContent = sec.toFixed(2);
+      var u = getCurrentUser();
+      u.solves.push(sec);
+      document.getElementById("lblScramble").textContent = generateScramble();
+      saveState();
+      syncDashboard();
+      renderLabs();
+      showToast("Lưu lượt giải: " + sec.toFixed(2) + "s");
+    }
+  }
+
+  function syncDashboard() {
+    var u = getCurrentUser();
+    document.getElementById("stLevel").textContent = u.level;
+    document.getElementById("stQuiz").textContent = u.quizScore !== null ? (u.quizScore + "/8") : "-";
+    document.getElementById("stLabs").textContent = u.completedLabs.length + "/" + LABS.length;
+
+    var solves = u.solves || [];
+    var bestStr = solves.length ? (Math.min.apply(null, solves).toFixed(2) + "s") : "-";
+    document.getElementById("stBest").textContent = bestStr;
+    document.getElementById("lblBestTime").textContent = "Best: " + bestStr;
+    document.getElementById("lblSolveCount").textContent = "Số lượt: " + solves.length;
+
+    if (solves.length >= 5) {
+      var last5 = solves.slice(-5).sort(function(a, b) { return a - b; });
+      var ao5 = ((last5[1] + last5[2] + last5[3]) / 3).toFixed(2);
+      document.getElementById("lblAo5Time").textContent = "Ao5: " + ao5 + "s";
+    } else {
+      document.getElementById("lblAo5Time").textContent = "Ao5: -";
+    }
+
+    document.getElementById("lblSolveHistory").textContent = solves.length
+      ? solves.slice().reverse().slice(0, 15).map(function(t) { return t.toFixed(2) + "s"; }).join("  ")
+      : "Chưa có lượt giải nào.";
+
+    var sel = document.getElementById("selUser");
+    var opts = "";
+    for (var k in memState.users) {
+      if (memState.users.hasOwnProperty(k)) {
+        var nm = memState.users[k].name;
+        opts += '<option value="' + nm + '"' + (nm === u.name ? " selected" : "") + '>' + nm + '</option>';
+      }
+    }
+    sel.innerHTML = opts;
+    document.getElementById("txtUserName").value = u.name;
+  }
+
+  function wireAll() {
+    var navBtns = document.querySelectorAll("#navTabs .nav-btn");
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].addEventListener("click", function() {
+        switchTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    document.getElementById("btnSaveUser").addEventListener("click", function() {
+      var val = document.getElementById("txtUserName").value.trim();
+      if (!val) return;
+      memState.currentUser = val;
+      getCurrentUser();
+      saveState();
+      syncDashboard();
+      renderLabs();
+      showToast("Đã chuyển hồ sơ: " + val);
+    });
+
+    document.getElementById("selUser").addEventListener("change", function() {
+      memState.currentUser = this.value;
+      saveState();
+      syncDashboard();
+      renderLabs();
+    });
+
+    document.getElementById("btnLockToggle").addEventListener("click", function() {
+      memState.unlocked = false;
+      saveState();
+      document.getElementById("lockOverlay").classList.add("show");
+      document.getElementById("txtPass").value = "";
+      document.getElementById("lblPassMsg").textContent = "";
+    });
+
+    document.getElementById("btnUnlock").addEventListener("click", function() {
+      var p = document.getElementById("txtPass").value;
+      if (p === PASSCODE) {
+        memState.unlocked = true;
+        saveState();
+        document.getElementById("lockOverlay").classList.remove("show");
+        showToast("Đã mở khóa CubeStudio 3D");
+      } else {
+        document.getElementById("lblPassMsg").textContent = "Mật khẩu không đúng (gợi ý: rubik2026).";
+      }
+    });
+
+    document.getElementById("btnScramble3D").addEventListener("click", function() {
+      var n = runSequenceString(generateScramble(), true);
+      showToast("Đã tráo khối (" + n + " bước)");
+    });
+
+    document.getElementById("btnReset3D").addEventListener("click", function() {
+      cubies = makeSolvedCubies();
+      moveHistory = [];
+      updateCubeUI();
+      showToast("Đã đưa khối về hoàn chỉnh");
+    });
+
+    document.getElementById("btnUndo3D").addEventListener("click", function() {
+      if (!moveHistory.length) return;
+      var last = moveHistory.pop();
+      runMoveToken(invertMoveToken(last), false);
+      undoUsedCount++;
+      updateCubeUI();
+    });
+
+    document.getElementById("btnClearHist3D").addEventListener("click", function() {
+      moveHistory = [];
+      updateCubeUI();
+    });
+
+    document.getElementById("btnPlaySeq").addEventListener("click", function() {
+      var seq = document.getElementById("txtSeq").value;
+      var n = runSequenceString(seq, true);
+      showToast(n ? ("Đã chạy " + n + " bước") : "Chuỗi không hợp lệ");
+    });
+
+    document.getElementById("selLessonFilter").addEventListener("change", renderLessons);
+    document.getElementById("btnGradeQuiz").addEventListener("click", gradeQuiz);
+    document.getElementById("btnResetQuiz").addEventListener("click", function() {
+      var radios = document.querySelectorAll('#quizContainer input[type="radio"]');
+      for (var r = 0; r < radios.length; r++) radios[r].checked = false;
+      document.getElementById("quizBanner").style.display = "none";
+    });
+
+    document.getElementById("btnNewScramble").addEventListener("click", function() {
+      document.getElementById("lblScramble").textContent = generateScramble();
+    });
+
+    document.getElementById("btnApplyScrambleTo3D").addEventListener("click", function() {
+      var sc = document.getElementById("lblScramble").textContent;
+      switchTab("cube");
+      var n = runSequenceString(sc, true);
+      showToast("Đã áp dụng " + n + " bước tráo lên khối 3D");
+    });
+
+    document.getElementById("btnTimerStartStop").addEventListener("click", toggleTimer);
+  }
+
+  loadInitialState();
+  cubies = makeSolvedCubies();
+  buildMoveButtons();
+  bind3DCameraEvents();
+  renderLessons();
+  renderLabs();
+  renderQuiz();
+  document.getElementById("lblScramble").textContent = generateScramble();
+  if (!memState.unlocked) {
+    document.getElementById("lockOverlay").classList.add("show");
+  }
+  syncDashboard();
+  wireAll();
+  updateCubeUI();
+})();
+</script>
+</body>
+</html>
